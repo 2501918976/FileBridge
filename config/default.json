@@ -1,0 +1,49 @@
+{
+    "server": {
+        "port": 8080,
+        "env": "development", 
+        "maxPayloadSize": "10mb"
+    },
+
+    "websocket": {
+        "heartbeatIntervalSeconds": 30,
+        "sessionExpiryHours": 24,
+        "maxOfflineMessageQueue": 100,
+        "ackTimeoutMs": 5000, 
+        "maxRetries": 5
+    },
+    "storage": {
+        "redis": {
+            "host": "127.0.0.1",
+            "port": 6379,
+            "password": null,
+            "smallFileTTLSeconds": 3600,
+            "smallFileSizeLimitKB": 1024
+        },
+        
+        "disk": {
+            "uploadDir": "./data/uploads",
+            "tempDir": "./data/tmp"
+        },
+
+        "database": {
+            "type": "sqlite",
+            "path": "./data/meta.db"
+        },
+
+        "paths": {
+            "temp": "C:\\Users\\admin\\Desktop\\FileBridge\\data\\tmp",
+            "uploads": "C:\\Users\\admin\\Desktop\\FileBridge\\data\\uploads"
+        }
+    },
+
+    "monitor": {
+        "logLevel": "info",
+        "logFile": "./logs/app.log"
+    },
+
+    "maintenance": {
+        "scheduleIntervalHours": 1,
+        "tempFileRetentionHours": 72
+    }
+}
