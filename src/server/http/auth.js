@@ -18,9 +18,12 @@ const sessionExpiryHours = config.websocket.sessionExpiryHours;
 // --- 模拟用户数据和Token存储 (在实际项目中应使用DB/Redis) ---
 // 模拟的用户数据
 const MOCK_USERS = {
-    "user_pc": { id: "user_pc", passwordHash: "e10adc3949ba59abbe56e057f20f883e" }, // 密码 '123456' 的 MD5
-    "user_mobile": { id: "user_mobile", passwordHash: "e10adc3949ba59abbe56e057f20f883e" }
+    "user_pc": { id: "user_pc", passwordHash: "e10adc3949ba59abbe56e057f20f883e" },
+    "user_mobile": { id: "user_mobile", passwordHash: "e10adc3949ba59abbe56e057f20f883e" },
+    "user_A": { id: "user_A", passwordHash: "e10adc3949ba59abbe56e057f20f883e" },
+    "user_B": { id: "user_B", passwordHash: "e10adc3949ba59abbe56e057f20f883e" }
 };
+
 
 // 模拟Token存储: { token: { userId: '...', expiry: timestamp } }
 const activeTokens = {}; 
@@ -96,25 +99,20 @@ function verifyToken(token) {
  * @param {object} res Node.js HTTP Response
  */
 async function handleLogin(req, res) {
-    // 假设已通过 HTTP Body 解析中间件获取了 body 数据
-    // const { username, password } = req.body; 
-    
-    // 由于我们还没有实现 body 解析，这里使用模拟数据
-    const [username, password] = ['user_pc', '123456']; 
-    
+    const { username, password } = req.body;  // 使用客户端发送的用户名密码
+
     const userId = verifyCredentials(username, password);
-    
+
     if (userId) {
         const token = generateToken(userId);
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ status: 'ok', token: token, userId: userId }));
+        res.status(200).json({ status: 'ok', token, userId });
         Logger.info(`User ${userId} logged in successfully.`);
     } else {
-        res.writeHead(401, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ status: 'error', message: 'Invalid credentials' }));
+        res.status(401).json({ status: 'error', message: 'Invalid credentials' });
         Logger.warn(`Login failed for username: ${username}`);
     }
 }
+
 
 /**
  * [中间件] 验证 HTTP 请求的身份

@@ -16,6 +16,13 @@ const Logger = require('../monitor/logger');
 const config = Logger.getConfig();
 const { uploadDir, tempDir } = config.storage.disk;
 
+// 使用可变对象存储路径，保证外部引用实时更新（fix-null-error分支新增）
+const storagePaths = {
+    UPLOAD_PATH: null,
+    TEMP_PATH: null
+};
+
+
 /**
  * 确保指定的目录存在。如果不存在，则创建它。
  * @param {string} dirPath 要检查或创建的目录路径
@@ -48,6 +55,8 @@ async function initializeDiskStorage() {
     // 存储绝对路径，供模块内部使用
     module.exports.UPLOAD_PATH = absoluteUploadDir;
     module.exports.TEMP_PATH = absoluteTempDir;
+    
+    Logger.info(`Disk storage initialized. Upload: ${absoluteUploadDir}, Temp: ${absoluteTempDir}`);
 }
 
 /**

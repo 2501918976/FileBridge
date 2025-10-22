@@ -63,54 +63,37 @@ async function storeOfflineItem(userId, item, isHighPriority = false) {
  * @param {string} userId - 重新上线的用户ID
  */
 async function deliverOfflineItems(userId) {
-    // 再次确认用户在线，防止连接在检查时瞬间断开
+    const clientManager = require('../server/websocket/clients'); // 延迟加载
     if (!clientManager.isOnline(userId)) {
         return;
     }
 
     const key = getOfflineKey(userId);
     let count = 0;
-    
+
     try {
-        // 循环使用 LPOP 取出所有消息，直到列表为空
         while (true) {
             const itemString = await redisClient.client.lPop(key);
-
-            if (!itemString) {
-                break; // 列表为空
-            }
+            if (!itemString) break;
 
             try {
                 const item = JSON.parse(itemString);
-                
-                // 尝试通过 clientManager 发送消息
                 const sent = clientManager.sendMessageToUser(userId, item);
-                
-                if (sent) {
-                    count++;
-                } else {
-                    // 如果投递失败，将消息重新存回 Redis 列表的左侧，并退出本次投递循环
+                if (sent) count++;
+                else {
                     await redisClient.client.lPush(key, itemString);
-                    Logger.error(`Re-delivery failed immediately for ${userId}. Pushed item back.`);
-                    break; 
+                    break;
                 }
-
             } catch (e) {
                 Logger.error(`Failed to parse or process offline item for ${userId}:`, e);
-                // 忽略损坏的记录
             }
         }
-
-        if (count > 0) {
-            Logger.info(`Successfully re-delivered ${count} offline items to user ${userId}.`);
-        } else {
-            Logger.debug(`No offline items found for user ${userId}.`);
-        }
-
+        if (count > 0) Logger.info(`Successfully re-delivered ${count} offline items to user ${userId}.`);
     } catch (error) {
         Logger.error(`Error during offline item delivery for ${userId}:`, error);
     }
 }
+
 
 module.exports = {
     storeOfflineItem,
