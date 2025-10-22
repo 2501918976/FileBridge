@@ -29,6 +29,8 @@ const metricsHandler = require('./monitor/metrics'); // 引入指标收集
 // 获取配置
 const config = Logger.getConfig();
 const { port, env } = config.server;
+const diskStorage = require('./storage/disk-storage');
+
 
 // 辅助函数：解析请求体 (MVP 阶段的简化实现)
 function parseBody(req) {
@@ -51,7 +53,12 @@ function parseBody(req) {
 /**
  * 启动 HTTP/WebSocket 服务器
  */
-function startServer() {
+async function startServer() {
+
+    // 先初始化磁盘存储，确保 TEMP_PATH 已可用
+    await diskStorage.initializeDiskStorage();
+
+
     Logger.info(`Starting server in ${env} environment...`);
     Logger.debug('Configuration loaded successfully:', config);
 
